@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vibe Music — Lecteur Audio</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <h1>🎵 Vibe Music</h1>
+      <button id="loadBtn" class="btn primary">+ Ajouter des musiques</button>
+      <input type="file" id="fileInput" accept="audio/*" multiple hidden />
+    </header>
+
+    <section class="player card">
+      <div class="now-playing">
+        <div class="artwork" id="artwork">
+          <span id="artIcon">🎧</span>
+        </div>
+        <div class="meta">
+          <div id="trackTitle">Aucune musique chargée</div>
+          <div id="trackArtist" class="dim">Ajoute des fichiers audio pour commencer</div>
+        </div>
+      </div>
+
+      <canvas id="visualizer"></canvas>
+
+      <div class="progress-row">
+        <span id="currentTime" class="time">0:00</span>
+        <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+        <span id="duration" class="time">0:00</span>
+      </div>
+
+      <div class="controls">
+        <button id="shuffleBtn" class="btn icon" title="Lecture aléatoire">🔀</button>
+        <button id="prevBtn" class="btn icon" title="Précédent">⏮️</button>
+        <button id="playBtn" class="btn play" title="Lecture / Pause">▶️</button>
+        <button id="nextBtn" class="btn icon" title="Suivant">⏭️</button>
+        <button id="repeatBtn" class="btn icon" title="Répéter">🔁</button>
+      </div>
+
+      <div class="volume-row">
+        <span>🔊</span>
+        <input type="range" id="volumeBar" min="0" max="100" value="80" />
+      </div>
+    </section>
+
+    <section class="playlist card">
+      <h2>Playlist</h2>
+      <ul id="playlist"></ul>
+      <p id="emptyMsg" class="dim empty">Ta playlist est vide. Clique sur « + Ajouter des musiques ».</p>
+    </section>
+
+    <footer class="hint dim">
+      Astuces : <b>Espace</b> = lecture/pause · <b>←/→</b> = reculer/avancer de 5 s · <b>N</b> = suivant · <b>P</b> = précédent
+    </footer>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
