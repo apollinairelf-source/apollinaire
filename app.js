@@ -33,6 +33,35 @@ let shuffle = false;
 let repeat = false;
 let isSeeking = false;
 
+const DEMO_TRACKS = [
+  { title: "Nuit Étoilée", url: "musiques/nuit_etoilee.wav" },
+  { title: "Chiptune Hero", url: "musiques/chiptune_hero.wav" },
+  { title: "Pluie d'Été", url: "musiques/pluie_dete.wav" },
+  { title: "Turbo Synth", url: "musiques/turbo_synth.wav" },
+  { title: "Berceuse", url: "musiques/berceuse.wav" },
+];
+
+function loadDemoTracks() {
+  let pending = DEMO_TRACKS.length;
+  const settle = () => {
+    if (--pending === 0 && currentIndex === -1 && tracks.length) {
+      currentIndex = 0;
+      renderPlaylist();
+    }
+  };
+  DEMO_TRACKS.forEach((d) => {
+    const probe = new Audio();
+    probe.preload = "metadata";
+    probe.addEventListener("loadedmetadata", () => {
+      tracks.push({ title: d.title, artist: "Démo intégrée", url: d.url });
+      renderPlaylist();
+      settle();
+    });
+    probe.addEventListener("error", settle);
+    probe.src = d.url;
+  });
+}
+
 const fmt = (s) => {
   if (!isFinite(s)) return "0:00";
   const m = Math.floor(s / 60);
@@ -84,7 +113,7 @@ function loadFiles(files) {
 
 function removeTrack(i) {
   const wasCurrent = i === currentIndex;
-  URL.revokeObjectURL(tracks[i].url);
+  if (tracks[i].url.startsWith("blob:")) URL.revokeObjectURL(tracks[i].url);
   tracks.splice(i, 1);
   if (wasCurrent) {
     audio.pause();
@@ -112,7 +141,7 @@ async function playIndex(i) {
   currentIndex = i;
   audio.src = tracks[i].url;
   els.trackTitle.textContent = tracks[i].title;
-  els.trackArtist.textContent = "Fichier local";
+  els.trackArtist.textContent = tracks[i].artist || "Fichier local";
   els.artIcon.textContent = "🎶";
   renderPlaylist();
   if (audioCtx.state === "suspended") await audioCtx.resume();
@@ -236,6 +265,8 @@ document.addEventListener("keydown", (e) => {
       break;
   }
 });
+
+loadDemoTracks();
 
 const canvas = els.visualizer;
 const ctx2d = canvas.getContext("2d");

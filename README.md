@@ -17,6 +17,18 @@ Lecteur de musique web, sans installation ni dépendance.
 - 🔊 Contrôle du volume
 - 📊 Visualiseur audio animé en temps réel
 
+## Musiques de démonstration
+
+Le dossier `musiques/` contient 5 pistes générées automatiquement, chargées au démarrage :
+
+- 🌙 Nuit Étoilée — ambient calme
+- 👾 Chiptune Hero — rétro 8-bit
+- 🌧️ Pluie d'Été — lo-fi
+- ⚡ Turbo Synth — électro rapide
+- 🌟 Berceuse — douce
+
+Pour les régénérer : `python3 scripts/generer_musiques.py`
+
 ## Raccourcis clavier
 
 | Touche | Action |
