@@ -348,6 +348,152 @@ def neon_disco():
     save("neon_disco.wav", buf, dur)
 
 
+def add_pads(buf, start, bars, beat, chord, vol=0.07, shape="sine", attack=0.8, release=1.0):
+    dur = bars * 4 * beat
+    for m in chord:
+        tone(buf, start, mfreq(m), dur, shape=shape, vol=vol, attack=attack, release=release)
+
+
+def add_bass(buf, start, bars, beat, root, shape="saw", vol=0.11):
+    e = beat / 2
+    for k in range(bars * 8):
+        tone(buf, start + k * e, mfreq(root), e * 0.9, shape=shape, vol=vol, release=0.04)
+
+
+def add_drums(buf, start, bars, beat, style="full"):
+    e = beat / 2
+    for b in range(bars):
+        s0 = start + b * 4 * beat
+        if style in ("full", "light"):
+            kick(buf, s0, 0.45)
+            kick(buf, s0 + 2 * beat, 0.4)
+        if style == "full":
+            snare(buf, s0 + beat, 0.2)
+            snare(buf, s0 + 3 * beat, 0.2)
+        if style in ("full", "light"):
+            for k in range(8):
+                hat(buf, s0 + k * e, 0.07 if style == "full" else 0.05)
+
+
+def add_arp(buf, start, bars, beat, prog, vol=0.09):
+    e = beat / 2
+    for b in range(bars):
+        chord = prog[b % len(prog)]
+        pattern = [chord[0] + 12, chord[1] + 12, chord[2] + 12, chord[1] + 24,
+                   chord[2] + 24, chord[1] + 12, chord[0] + 12, chord[2] + 12]
+        for k in range(8):
+            tone(buf, start + b * 4 * beat + k * e, mfreq(pattern[k]), e * 0.9,
+                 shape="sine", vol=vol, release=0.15)
+
+
+def add_melody(buf, start, bars, beat, prog, seed, vol=0.1, shape="sine", octave=0, vib=0.0):
+    rng = random.Random(seed)
+    rhythms = [[1, 1, 2], [0.5, 0.5, 1, 2], [2, 2], [1, 1, 1, 1], [0.5, 0.5, 0.5, 0.5, 2], [4]]
+    prev = 0
+    t = start
+    for b in range(bars):
+        chord = prog[b % len(prog)]
+        cands = list(chord) + [chord[0] + 12, chord[1] + 12, chord[2] + 12]
+        for d in rng.choice(rhythms):
+            if rng.random() < 0.18:
+                t += d * beat
+                continue
+            near = sorted(cands, key=lambda m: abs(m - prev))
+            note = near[rng.randrange(min(3, len(near)))]
+            prev = note
+            tone(buf, t, mfreq(note + 12 * octave), d * beat * 0.92,
+                 shape=shape, vol=vol, release=0.12, vib=vib)
+            t += d * beat
+
+
+def aventure_electro():
+    bpm = 110
+    beat = 60 / bpm
+    prog = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]
+    sections = [
+        ("intro", 4, {"pads": True, "arp": True}),
+        ("couplet", 8, {"pads": True, "bass": True, "drums": "light", "mel": True}),
+        ("refrain", 8, {"pads": True, "bass": True, "drums": "full", "mel": True, "mel_oct": 1}),
+        ("couplet", 8, {"pads": True, "bass": True, "drums": "light", "mel": True, "arp": True}),
+        ("refrain", 8, {"pads": True, "bass": True, "drums": "full", "mel": True, "mel_oct": 1}),
+        ("pont", 4, {"pads": True, "arp": True}),
+        ("refrain", 8, {"pads": True, "bass": True, "drums": "full", "mel": True, "mel_oct": 1, "arp": True}),
+        ("outro", 4, {"pads": True, "arp": True}),
+    ]
+    total_bars = sum(b for _, b, _ in sections)
+    dur = total_bars * 4 * beat
+    buf = make_buf(dur)
+    t = 0.0
+    seed = 42
+    for name, bars, o in sections:
+        if o.get("pads"):
+            for b in range(bars):
+                add_pads(buf, t + b * 4 * beat, 1, beat, prog[(b + sections.index((name, bars, o))) % len(prog)],
+                         vol=0.06 if name != "refrain" else 0.08)
+        if o.get("bass"):
+            for b in range(bars):
+                add_bass(buf, t + b * 4 * beat, 1, beat, prog[b % len(prog)][0] - 12, vol=0.1)
+        if o.get("arp"):
+            add_arp(buf, t, bars, beat, prog, vol=0.07)
+        if o.get("drums"):
+            add_drums(buf, t, bars, beat, style=o["drums"])
+        if o.get("mel"):
+            add_melody(buf, t, bars, beat, prog, seed=seed, vol=0.1,
+                       shape="sine", octave=o.get("mel_oct", 0), vib=0.006)
+            seed += 1
+        t += bars * 4 * beat
+    save("aventure_electro.wav", buf, dur)
+
+
+def reve_de_minuit():
+    bpm = 80
+    beat = 60 / bpm
+    prog = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]]
+    sections = [
+        ("intro", 4, {"pads": True}),
+        ("themeA", 8, {"pads": True, "mel": True, "drums": "lofi"}),
+        ("themeB", 8, {"pads": True, "mel": True, "drums": "lofi", "bass": True}),
+        ("themeA", 8, {"pads": True, "mel": True, "drums": "lofi"}),
+        ("pause", 4, {"pads": True}),
+        ("final", 8, {"pads": True, "mel": True, "mel_oct": 1, "drums": "lofi", "bass": True}),
+        ("outro", 4, {"pads": True}),
+    ]
+    total_bars = sum(b for _, b, _ in sections)
+    dur = total_bars * 4 * beat
+    buf = make_buf(dur)
+    t = 0.0
+    seed = 7
+    for name, bars, o in sections:
+        for b in range(bars):
+            chord = prog[b % len(prog)]
+            if o.get("pads"):
+                for m in chord:
+                    tone(buf, t + b * 4 * beat, mfreq(m), 4 * beat,
+                         shape="triangle", vol=0.06, attack=0.7, release=1.2)
+            if o.get("bass"):
+                tone(buf, t + b * 4 * beat, mfreq(chord[0] - 12), 4 * beat,
+                     shape="sine", vol=0.12, attack=0.05, release=0.5)
+        if o.get("drums") == "lofi":
+            e = beat / 2
+            for b in range(bars):
+                s0 = t + b * 4 * beat
+                kick(buf, s0, 0.35)
+                kick(buf, s0 + 2.5 * beat, 0.28)
+                snare(buf, s0 + 2 * beat, 0.15)
+                for k in range(8):
+                    swing = 0.1 if k % 2 else 0.0
+                    hat(buf, s0 + k * e + swing, 0.045)
+        if o.get("mel"):
+            add_melody(buf, t, bars, beat, prog, seed=seed, vol=0.11,
+                       shape="sine", octave=o.get("mel_oct", 0), vib=0.01)
+            seed += 1
+        t += bars * 4 * beat
+    for _ in range(int(dur * 40)):
+        j = random.randrange(len(buf))
+        buf[j] += random.uniform(-1, 1) * 0.05
+    save("reve_de_minuit.wav", buf, dur)
+
+
 def berceuse():
     bpm = 80
     beat = 60 / bpm
@@ -376,3 +522,5 @@ beat_urbain()
 valse_lumiere()
 marche_des_heros()
 neon_disco()
+aventure_electro()
+reve_de_minuit()

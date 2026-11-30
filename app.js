@@ -43,6 +43,8 @@ const DEMO_TRACKS = [
   { title: "Valse Lumière", url: "musiques/valse_lumiere.wav" },
   { title: "Marche des Héros", url: "musiques/marche_des_heros.wav" },
   { title: "Néon Disco", url: "musiques/neon_disco.wav" },
+  { title: "Aventure Électro", url: "musiques/aventure_electro.wav" },
+  { title: "Rêve de Minuit", url: "musiques/reve_de_minuit.wav" },
 ];
 
 function loadDemoTracks() {

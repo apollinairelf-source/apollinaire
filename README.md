@@ -30,6 +30,8 @@ Le dossier `musiques/` contient 5 pistes générées automatiquement, chargées 
 - 💃 Valse Lumière — classique
 - ⚔️ Marche des Héros — épique de film
 - 🪩 Néon Disco — funk / disco
+- 🚀 Aventure Électro — long format (1:53, intro/couplets/refrains/pont)
+- 🌌 Rêve de Minuit — lo-fi long format (2:12)
 
 Pour les régénérer : `python3 scripts/generer_musiques.py`
 
