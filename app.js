@@ -39,6 +39,10 @@ const DEMO_TRACKS = [
   { title: "Pluie d'Été", url: "musiques/pluie_dete.wav" },
   { title: "Turbo Synth", url: "musiques/turbo_synth.wav" },
   { title: "Berceuse", url: "musiques/berceuse.wav" },
+  { title: "Beat Urbain", url: "musiques/beat_urbain.wav" },
+  { title: "Valse Lumière", url: "musiques/valse_lumiere.wav" },
+  { title: "Marche des Héros", url: "musiques/marche_des_heros.wav" },
+  { title: "Néon Disco", url: "musiques/neon_disco.wav" },
 ];
 
 function loadDemoTracks() {

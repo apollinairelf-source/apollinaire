@@ -26,6 +26,10 @@ Le dossier `musiques/` contient 5 pistes générées automatiquement, chargées 
 - 🌧️ Pluie d'Été — lo-fi
 - ⚡ Turbo Synth — électro rapide
 - 🌟 Berceuse — douce
+- 🎤 Beat Urbain — trap / rap
+- 💃 Valse Lumière — classique
+- ⚔️ Marche des Héros — épique de film
+- 🪩 Néon Disco — funk / disco
 
 Pour les régénérer : `python3 scripts/generer_musiques.py`
 

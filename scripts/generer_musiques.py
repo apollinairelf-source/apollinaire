@@ -205,6 +205,149 @@ def turbo_synth():
     save("turbo_synth.wav", buf, dur)
 
 
+def bass808(buf, start, f, dur=0.7, vol=0.32):
+    n = int(dur * SR)
+    i0 = int(start * SR)
+    phase = 0.0
+    for i in range(n):
+        t = i / SR
+        fe = f + f * 2 * math.exp(-t * 30)
+        phase += 2 * math.pi * fe / SR
+        e = math.exp(-t * 4)
+        j = i0 + i
+        if 0 <= j < len(buf):
+            buf[j] += math.sin(phase) * e * vol
+
+
+def pluck(buf, start, f, dur=0.4, vol=0.15):
+    n = int(dur * SR)
+    i0 = int(start * SR)
+    for i in range(n):
+        t = i / SR
+        s = math.sin(2 * math.pi * f * t) + 0.4 * math.sin(4 * math.pi * f * t)
+        e = math.exp(-t * 7)
+        a = min(1.0, t / 0.005)
+        j = i0 + i
+        if 0 <= j < len(buf):
+            buf[j] += s * e * a * vol
+
+
+def strings(buf, start, f, dur, vol=0.06):
+    tone(buf, start, f, dur, shape="saw", vol=vol, attack=0.6, release=0.8)
+    tone(buf, start, f * 1.005, dur, shape="saw", vol=vol * 0.6, attack=0.8, release=0.8)
+
+
+def beat_urbain():
+    bpm = 140
+    beat = 60 / bpm
+    e = beat / 2
+    bars = 16
+    dur = bars * 4 * beat
+    buf = make_buf(dur)
+    roots = [33, 29, 36, 31]
+    scale = [69, 72, 74, 76, 79, 81]
+    mel = [(4, 2), (3, 1), (2, 1), (3, 2), (2, 2), (None, 2),
+           (1, 1), (2, 1), (3, 1), (4, 1), (5, 2), (4, 2), (None, 2)]
+    for b in range(bars):
+        start = b * 4 * beat
+        root = roots[b % 4]
+        if b % 2 == 0:
+            bass808(buf, start, mfreq(root), 1.1)
+            bass808(buf, start + 1.75 * beat, mfreq(root), 0.6)
+        else:
+            bass808(buf, start, mfreq(root), 0.9)
+            bass808(buf, start + 2.5 * beat, mfreq(root), 0.9)
+        snare(buf, start + 2 * beat, 0.3)
+        for k in range(8):
+            hat(buf, start + k * e, 0.06)
+        if b % 4 == 3:
+            for k in range(4):
+                hat(buf, start + 3 * beat + k * beat / 4, 0.05)
+    play_seq(buf, mel, 4 * 4 * beat, e, scale=scale, shape="sine", vol=0.09, release=0.05)
+    save("beat_urbain.wav", buf, dur)
+
+
+def valse_lumiere():
+    bpm = 90
+    beat = 60 / bpm
+    bars = 16
+    dur = bars * 3 * beat
+    buf = make_buf(dur)
+    prog = [[48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60]]
+    mel = [(76, 2), (74, 1), (72, 3), (79, 2), (76, 1), (74, 3),
+           (72, 2), (69, 1), (72, 3), (74, 2), (72, 1), (67, 3),
+           (72, 2), (76, 1), (79, 3), (76, 2), (74, 1), (72, 3),
+           (74, 2), (71, 1), (67, 3), (69, 2), (72, 1), (74, 3)]
+    mt = 0.0
+    for note, d in mel:
+        tone(buf, mt, mfreq(note), d * beat * 0.95, shape="triangle", vol=0.13, attack=0.01, release=0.15)
+        mt += d * beat
+    for b in range(bars):
+        start = b * 3 * beat
+        chord = prog[b % 4]
+        pluck(buf, start, mfreq(chord[0] - 12), 0.5, 0.18)
+        for k in (1, 2):
+            for m in chord:
+                pluck(buf, start + k * beat, mfreq(m), 0.35, 0.07)
+    save("valse_lumiere.wav", buf, dur)
+
+
+def marche_des_heros():
+    bpm = 100
+    beat = 60 / bpm
+    bars = 16
+    dur = bars * 4 * beat
+    buf = make_buf(dur)
+    chords = [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]]
+    scale = [62, 65, 67, 69, 72, 74, 77]
+    mel = [(0, 2), (2, 1), (3, 1), (4, 2), (3, 2), (2, 4),
+           (4, 2), (5, 1), (6, 1), (7, 2), (6, 2), (4, 4)]
+    for b in range(bars):
+        start = b * 4 * beat
+        chord = chords[(b // 2) % 4]
+        if b < 12:
+            for m in chord:
+                strings(buf, start, mfreq(m), 2 * beat * 2, 0.05 + b * 0.002)
+        kick(buf, start + 0 * beat, 0.5)
+        kick(buf, start + 2 * beat, 0.45)
+        snare(buf, start + 1 * beat, 0.2 + b * 0.01)
+        snare(buf, start + 3 * beat, 0.2 + b * 0.01)
+        if b % 4 == 3:
+            for k in range(8):
+                snare(buf, start + 3 * beat + k * beat / 8, 0.05 + k * 0.02)
+    for t0 in (4, 10):
+        play_seq(buf, mel, t0 * 4 * beat, beat / 2, scale=scale, shape="saw", vol=0.06, release=0.1)
+        play_seq(buf, mel, t0 * 4 * beat, beat / 2, scale=scale, shape="sine", vol=0.07, release=0.1)
+    save("marche_des_heros.wav", buf, dur)
+
+
+def neon_disco():
+    bpm = 118
+    beat = 60 / bpm
+    e = beat / 2
+    bars = 16
+    dur = bars * 4 * beat
+    buf = make_buf(dur)
+    roots = [45, 45, 41, 43]
+    stab = [[57, 60, 64], [57, 60, 64], [53, 57, 60], [55, 59, 62]]
+    bass_pat = [(0, 1), (None, 1), (12, 1), (0, 1), (None, 1), (7, 1), (0, 1), (10, 1)]
+    for b in range(bars):
+        start = b * 4 * beat
+        root = roots[b % 4]
+        for k in range(4):
+            kick(buf, start + k * beat, 0.45)
+        for k in range(4):
+            hat(buf, start + k * beat + beat / 2, 0.09)
+        for note, d in bass_pat:
+            if note is not None:
+                tone(buf, start, mfreq(root + note), d * e * 0.9, shape="saw", vol=0.12, release=0.03)
+            start += d * e
+        for m in stab[b % 4]:
+            tone(buf, b * 4 * beat + 1.5 * beat, mfreq(m + 12), 0.15, shape="saw", vol=0.06, release=0.05)
+            tone(buf, b * 4 * beat + 3.5 * beat, mfreq(m + 12), 0.15, shape="saw", vol=0.06, release=0.05)
+    save("neon_disco.wav", buf, dur)
+
+
 def berceuse():
     bpm = 80
     beat = 60 / bpm
@@ -229,3 +372,7 @@ chiptune_hero()
 pluie_dete()
 turbo_synth()
 berceuse()
+beat_urbain()
+valse_lumiere()
+marche_des_heros()
+neon_disco()
